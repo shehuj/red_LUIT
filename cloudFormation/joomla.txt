@@ -1,0 +1,79 @@
+### update package list and install essentials
+sudo apt update
+
+### Install Apache, PHP, and Required Modules
+sudo apt install -y apache2 php libapache2-mod-php php-mysql php-xml php-gd unzip
+
+### Start and Enable Apache
+sudo systemctl start apache2
+sudo systemctl enable apache2
+
+### Download Joomla
+cd /var/www/html
+sudo curl -L -o joomla.zip https://github.com/joomla/joomla-cms/releases/download/3.9.28/Joomla_3.9.28-Stable-Full_Package.zip
+
+### Extract Joomla
+sudo unzip joomla.zip
+
+### Set the correct permissions
+sudo chown -R www-data:www-data /var/www/html
+sudo chmod -R 755 /var/www/html
+
+### Remove the default Apache index.html file
+sudo rm /var/www/html/index.html
+
+### Edit the Apache Configuration File
+sudo nano /etc/apache2/mods-enabled/dir.conf
+
+### Adjust the Directory Index Setting:
+- Make sure the `index.php` comes before `index.html`. The line should look like this;
+DirectoryIndex index.php index.html index.cgi index.pl index.xhtml index.htm
+Save and Close the File
+
+### Restart Apache to apply changes
+sudo systemctl restart apache2
+
+### Complete Joomla Installation
+- Navigate to your EC2 instance’s public IP address.
+- Follow the Joomla installation wizard to complete the setup.
+- Set up Joomla with Sample Data option
+
+### Enter Database Details
+- Database Type: MySQLi
+- Host Name: Your RDS endpoint (e.g., `your-rds-endpoint.rds.amazonaws.com`)
+- Username: `joomla_user`
+- Password: `your_password`
+- Database Name: `joomla_db` (what you named your database)
+
+### Secure Your Joomla Installation by removing the Installation Directory
+sudo rm -rf /var/www/html/installation
+
+- Your Joomla site should now be accessible via your EC2 instance's public IP address.
+
+### install MySQL
+sudo apt update
+sudo apt install -y mysql-server
+
+### verify installation
+sudo systemctl status mysql
+
+### start and enable mysql
+sudo systemctl start mysql
+sudo systemctl enable mysql
+mysql --version
+
+### MySQL commands to create the database and user
+-- 1. Connect to MySQL as a privileged user:
+sudo mysql
+
+-- 2. Create the user with a password:
+CREATE USER 'joomla_user'@'localhost' IDENTIFIED BY 'SecurePass123';
+
+-- 3. Grant necessary privileges:
+GRANT ALL PRIVILEGES ON joomla_db.* TO 'joomla_user'@'localhost';
+
+-- 4. (Optional) Apply immediately (though not always needed if not editing system tables directly):
+FLUSH PRIVILEGES;
+
+-- 5. Confirm the grants:
+SHOW GRANTS FOR 'joomla_user'@'localhost';
